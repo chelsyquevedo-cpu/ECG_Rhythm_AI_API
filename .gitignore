@@ -1,0 +1,45 @@
+# Git ignore configuration
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Archivos generados por las pruebas
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Configuración local de Visual Studio Code
+.vscode/
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Archivos temporales y registros
+*.log
+*.tmp
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+
+# Datos de pacientes y archivos recibidos
+data/
+uploads/
+patients/
+
+# Señales ECG de ejemplo
+examples/*.csv
+
+# Modelos entrenados: conservar localmente por ahora
+models/*.keras
+models/*.tflite
