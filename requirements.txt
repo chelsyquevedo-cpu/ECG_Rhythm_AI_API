@@ -1,9 +1,11 @@
+# Direct dependencies (Python 3.13). For an exact copy of the tested
+# environment, install requirements-lock.txt instead.
 tensorflow==2.21.0
 numpy==2.4.6
 scipy==1.16.3
-pandas
-fastapi
-uvicorn
-python-multipart
-pytest
-httpx
+pandas==3.1.1
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34
+pytest==9.2.0
+httpx==0.29.0

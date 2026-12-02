@@ -208,19 +208,31 @@ ECG_Rhythm_AI_API/
 |   |-- test_api.py
 |   |-- test_workspace.py
 |
-|-- data/
+|-- training/
+|   |-- FINAL_PROYECT_QUEVEDO_.ipynb
+|
+|-- data/                      (created automatically)
 |   |-- ecg_rhythm.db
 |
 |-- requirements.txt
 |-- requirements-lock.txt
+|-- .python-version
 |-- README.md
 |-- .gitignore
 ```
 
-The local database is generated automatically.
+The repository already includes everything needed to
+run the application: the trained model, its
+configuration, the evaluation results and the example
+ECG. Nothing has to be downloaded or copied manually.
 
-The trained model and example ECG must be provided
-separately if they are excluded from the repository.
+The `data/` folder and the SQLite database are created
+automatically the first time the application runs.
+
+The training notebook (`training/`) was executed on
+Google Colab with a GPU, and all its outputs are saved.
+It does **not** need to be executed to use or test the
+application.
 
 ## 11. REST API Endpoints
 
@@ -278,12 +290,41 @@ separately if they are excluded from the repository.
 
 ## 13. Installation
 
-Python 3.13 is required for the tested environment.
+> **⚠️ Python 3.13 is required — exactly version 3.13.**
+>
+> Python 3.14 or newer will **not** work: TensorFlow 2.21
+> is not available for it and the installation fails with
+> `No matching distribution found for tensorflow==2.21.0`.
+>
+> The project was developed and tested with
+> **Python 3.13.5** on Windows. Any 3.13.x release works.
+> Download it from https://www.python.org/downloads/
+> (look for a 3.13.x release). Python 3.14 and 3.13 can
+> be installed side by side.
 
-Create a virtual environment using a short path
-to avoid Windows path-length limitations.
+### Step 1 — Get the project
 
-Windows PowerShell:
+```bash
+git clone https://github.com/chelsyquevedo-cpu/ECG_Rhythm_AI_API.git
+cd ECG_Rhythm_AI_API
+```
+
+Alternatively, use **Code → Download ZIP** on GitHub,
+extract it and open a terminal inside the extracted folder.
+
+All the following commands must be executed from the
+project root folder (the folder that contains `app/`).
+
+### Step 2 — Create the environment and install dependencies
+
+`requirements-lock.txt` contains the exact versions of
+every package used in the tested environment. Use it to
+obtain identical results.
+
+**Windows (PowerShell)**
+
+The virtual environment is created in a short path to
+avoid Windows path-length limitations.
 
 ```powershell
 py -3.13 -m venv "$env:USERPROFILE\venvs\ecg"
@@ -291,35 +332,130 @@ py -3.13 -m venv "$env:USERPROFILE\venvs\ecg"
 & "$env:USERPROFILE\venvs\ecg\Scripts\python.exe" -m pip install -r requirements-lock.txt
 ```
 
-Place the trained Keras model, model configuration,
-and final results inside the models directory.
+**macOS / Linux (Terminal)**
 
-Place the reference ECG file inside the examples
-directory to reproduce the automated tests.
+```bash
+python3.13 -m venv .venv
+
+source .venv/bin/activate
+
+python -m pip install -r requirements-lock.txt
+```
+
+To confirm the correct version was used:
+
+```bash
+python --version      # must print Python 3.13.x
+```
 
 ## 14. Running the Application
 
-Execute the following command from the project root:
+**Windows (PowerShell)**
 
 ```powershell
 & "$env:USERPROFILE\venvs\ecg\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-Web application:
+**macOS / Linux** (with the environment activated)
 
-http://127.0.0.1:8000/demo
+```bash
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
 
-Interactive API documentation:
+When the terminal shows `API ready` and
+`Uvicorn running on http://127.0.0.1:8000`, open:
 
-http://127.0.0.1:8000/docs
+- Web application: http://127.0.0.1:8000/demo
+- Interactive API documentation: http://127.0.0.1:8000/docs
+
+Stop the server with `Ctrl + C`.
+
+> TensorFlow prints informational messages at start-up,
+> such as `Could not find cuda drivers on your machine,
+> GPU will not be used` or messages about CPU
+> instructions. **These are normal and are not errors.**
+> The model runs on the CPU; no GPU is needed.
+
+### First use of the web application
+
+The dashboard opens with a sign-in window. Accounts are
+stored only in the local database, so on a new computer
+an account must be created first:
+
+1. Click **Create account**.
+2. Enter a username (3–32 lowercase letters, numbers or
+   underscores), a display alias and a password of at
+   least 8 characters.
+3. Select the example file
+   `examples/MUSE_20180114_120418_09000.csv`.
+4. Keep the sampling frequency at **500 Hz** and click
+   **Run ECG analysis**.
+
+Optionally, a demo account (`usuario_prueba`) can be
+created from the terminal. The password is typed locally
+and is never stored in the repository:
+
+```bash
+python -m app.database --demo
+```
+
+(On Windows, replace `python` with
+`& "$env:USERPROFILE\venvs\ecg\Scripts\python.exe"`.)
 
 ## 15. Software Testing
 
 Run the complete automated test suite:
 
+**Windows (PowerShell)**
+
 ```powershell
 & "$env:USERPROFILE\venvs\ecg\Scripts\python.exe" -m pytest tests -v
 ```
+
+**macOS / Linux**
+
+```bash
+python -m pytest tests -v
+```
+
+The tests use a temporary database and do not modify
+the application data.
+
+### Expected Results
+
+These results should be obtained on any computer that
+follows the steps above.
+
+**Automated tests**
+
+```text
+21 passed, 1 warning
+```
+
+**Prediction for the example ECG**
+(`examples/MUSE_20180114_120418_09000.csv`, reference
+rhythm: AFIB), obtained in the web application or with:
+
+```bash
+python -m app.inference
+```
+
+| Field | Expected value |
+|---|---|
+| Predicted class | AFIB |
+| Final class | AFIB |
+| Confidence | 95.65% (0.9565) |
+| CARDIOLOGY_REVIEW probability | 4.31% |
+| Review required | No (Not referred) |
+
+The script ends with `Colab reference test passed`.
+Differences below 0.001 in the confidence are expected
+between computers (CPU vs. GPU floating-point
+arithmetic) and do not change the result.
+
+The model file is verified with a SHA-256 checksum
+when the application starts, so every computer uses
+exactly the same trained model.
 
 ### Test Results
 

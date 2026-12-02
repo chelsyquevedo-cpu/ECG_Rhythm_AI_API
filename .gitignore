@@ -36,10 +36,3 @@ Thumbs.db
 data/
 uploads/
 patients/
-
-# Señales ECG de ejemplo
-examples/*.csv
-
-# Modelos entrenados: conservar localmente por ahora
-models/*.keras
-models/*.tflite
